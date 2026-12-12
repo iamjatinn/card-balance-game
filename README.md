@@ -10,6 +10,20 @@ A turn-based card duel, built from scratch, plus the tools to study it: scripted
 
 *The extended card set (draw, poison and combo cards): a trained agent beats the greedy bot on turn 9. Poison counters show under the mana bar.*
 
+## Play it in your browser
+
+```powershell
+python -m manaduel.cli serve
+```
+
+Opens a playable version of the game at `http://127.0.0.1:8000` (local only). Click cards to play them, watch the opponent answer, and ask for a hint. There are **three modes**: *Classic* (five cards, endless random draws), *Extended* (eight cards with poison, combos and card draw) and *Deck Duel* (pick a 20-card deck; cards do not come back). You can play against the four scripted bots, the tree-search player ("The Mind"), and a trained neural network when its model file is present.
+
+![The game board](docs/web_game.png)
+
+The **Balance Lab** tab runs the project's card-power tool live: pick a mode, change one number on one card, and see every card re-measured. It uses only the Python standard library for the server, and a single HTML file for the page.
+
+![The Balance Lab](docs/web_lab.png)
+
 ## In one minute
 
 **What it is.** A small card game (two players, 20 HP, five to eight cards) and a toolbox around it. The game is the test bench; the point is the toolbox: training an agent with reinforcement learning, measuring card strength without bias, and checking how far those measurements can be trusted.
@@ -30,7 +44,7 @@ Everything is simulation, and "balanced" always means balanced for the players t
 | | What | Where |
 |---|---|---|
 | Core | the game as a pure function, the bots, PPO training, the card-power estimator and its validation | `engine/`, `agents/`, `rl/`, `analysis/card_effects.py`, `analysis/validate.py` |
-| Extras | real-data check, balance search, balancing with agents, decks and metagame, tree search, human-game check, training-story pictures | `analysis/` (the other files), `agents/mcts.py`, `story/` |
+| Extras | real-data check, balance search, balancing with agents, decks and metagame, tree search, human-game check, training-story pictures, the browser game | `analysis/` (the other files), `agents/mcts.py`, `story/`, `web/` |
 
 
 
