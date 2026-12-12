@@ -352,6 +352,12 @@ def _humancheck(args, config, factories) -> None:
     print(human_check.format_comparison(human, bots, args.bot))
 
 
+def _serve(args, config, factories) -> None:
+    from manaduel.web.server import serve
+
+    serve(args.port, not args.no_browser)
+
+
 def _view(args, config, factories) -> None:
     # Imported here so the rest of the project works without pygame installed.
     from manaduel.viewer import pygame_viewer
@@ -567,6 +573,10 @@ def main(argv=None) -> None:
     hc.add_argument("--bot-n", type=int, default=20000, help="mirror games for the bot side")
     hc.add_argument("--seed", type=int, default=0)
 
+    sv = sub.add_parser("serve", help="play the game in your browser (three modes) and use the Balance Lab")
+    sv.add_argument("--port", type=int, default=8000)
+    sv.add_argument("--no-browser", action="store_true", help="do not open the browser automatically")
+
     vw = sub.add_parser("view", help="watch a saved replay in a window (needs pygame)")
     vw.add_argument("replay", help="a replay JSON from: watch --save")
     vw.add_argument("--speed", type=float, default=1.0)
@@ -582,7 +592,7 @@ def main(argv=None) -> None:
     handlers = {"watch": _watch, "tournament": _tournament, "effects": _effects,
                 "sweep": _sweep, "autobalance": _autobalance, "validate": _validate, "view": _view, "play": _play, "story": _story,
                 "multiseed": _multiseed, "headtohead": _headtohead, "figures": _figures, "realdata": _realdata,
-                "tune": _tune, "metagame": _metagame, "mctseval": _mctseval, "humancheck": _humancheck}
+                "tune": _tune, "metagame": _metagame, "mctseval": _mctseval, "humancheck": _humancheck, "serve": _serve}
     handlers[args.command](args, config, factories)
 
 

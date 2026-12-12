@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ManaDuel</title>
+<style>
+:root{
+  --bg1:#0a0f24; --bg2:#1b1347; --panel:#121a3a; --panel2:#18224b; --line:#2b3868;
+  --text:#e9edff; --muted:#9aa6d6; --gold:#f5c451; --cyan:#4fd1ff; --red:#ff5d6c; --green:#4ade80; --purple:#a78bfa; --orange:#ff9f43;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--text);
+  background:radial-gradient(1200px 700px at 15% -10%,#2a2170 0%,transparent 60%),radial-gradient(900px 600px at 100% 10%,#0e3b63 0%,transparent 55%),linear-gradient(160deg,var(--bg1),var(--bg2));
+  background-attachment:fixed;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+header{display:flex;align-items:center;gap:24px;padding:14px 28px;border-bottom:1px solid var(--line);background:rgba(8,12,30,.55);backdrop-filter:blur(6px);position:sticky;top:0;z-index:20}
+.logo{font-weight:800;font-size:22px;letter-spacing:.5px}
+.logo span{color:var(--gold)}
+nav{display:flex;gap:6px}
+nav button{background:none;border:0;padding:8px 16px;border-radius:10px;color:var(--muted);font-weight:600}
+nav button.active{background:var(--panel2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line)}
+nav button:hover{color:var(--text)}
+.spacer{flex:1}
+main{max-width:1240px;margin:0 auto;padding:16px 24px 40px}
+.screen{display:none}.screen.active{display:block}
+
+/* ---------- home ---------- */
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:26px;align-items:stretch}
+.card-panel{background:linear-gradient(180deg,var(--panel),#0f1630);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+h1{margin:0 0 6px;font-size:40px;line-height:1.05}
+h1 em{font-style:normal;color:var(--gold)}
+.lead{color:#c9d2ff;font-size:17px;line-height:1.55;margin:10px 0 14px}
+.steps{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.steps li{display:flex;gap:12px;align-items:flex-start;color:#d5dcff;line-height:1.45}
+.steps b.n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#241a00;font-size:14px}
+.tag{display:inline-block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:6px}
+h2{font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:26px 0 12px}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.mode{position:relative;text-align:left;border-radius:16px;padding:18px 18px 16px;border:2px solid var(--line);background:linear-gradient(160deg,#16205a,#0f1738);transition:.18s;overflow:hidden}
+.mode:hover{transform:translateY(-3px);border-color:#4560c9}
+.mode.sel{border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,196,81,.18),0 12px 28px rgba(0,0,0,.4)}
+.mode .big{font-size:34px}
+.mode h3{margin:8px 0 2px;font-size:22px}
+.mode .tg{color:var(--gold);font-weight:600;font-size:14px;margin-bottom:8px}
+.mode p{margin:0;color:#b8c3f2;font-size:14px;line-height:1.45}
+.mode .tick{position:absolute;top:12px;right:14px;font-size:12px;font-weight:800;color:#241a00;background:var(--gold);border-radius:999px;padding:3px 9px;opacity:0}
+.mode.sel .tick{opacity:1}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{border:1.5px solid var(--line);background:var(--panel);border-radius:14px;padding:10px 14px;text-align:left;min-width:150px;transition:.15s}
+.chip b{display:block;font-size:15px}
+.chip small{color:var(--muted);font-size:12px;line-height:1.3;display:block;margin-top:2px;max-width:200px}
+.chip:hover{border-color:#4560c9}
+.chip.sel{border-color:var(--cyan);background:#14284f;box-shadow:0 0 0 3px rgba(79,209,255,.15)}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{background:var(--panel);border:0;padding:9px 16px;color:var(--muted);font-weight:600}
+.seg button.sel{background:var(--cyan);color:#04202c}
+.decks{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.deck{border:1.5px solid var(--line);background:var(--panel);border-radius:14px;padding:12px;text-align:left}
+.deck.sel{border-color:var(--purple);background:#1e1a4a;box-shadow:0 0 0 3px rgba(167,139,250,.18)}
+.deck b{font-size:15px}.deck small{display:block;color:var(--muted);margin:3px 0 8px;font-size:12px;line-height:1.3}
+.mix{display:flex;height:9px;border-radius:5px;overflow:hidden;gap:1px}
+.mix i{display:block;height:100%}
+.start{margin-top:26px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.btn{border:0;border-radius:14px;padding:14px 30px;font-weight:800;font-size:18px;letter-spacing:.4px;transition:.15s}
+.btn.go{background:linear-gradient(180deg,#ffd978,#f1a82a);color:#2b1c00;box-shadow:0 6px 0 #a96d0b,0 12px 24px rgba(0,0,0,.4)}
+.btn.go:hover{transform:translateY(-2px)}.btn.go:active{transform:translateY(3px);box-shadow:0 3px 0 #a96d0b}
+.btn.ghost{background:var(--panel2);border:1.5px solid var(--line);font-weight:700;font-size:15px;padding:11px 20px}
+.btn.ghost:hover{border-color:#4560c9}
+.preview{display:flex;gap:14px;flex-wrap:wrap}
+
+/* ---------- cards ---------- */
+.card{--c1:#5b6bd6;--c2:#2d3894;position:relative;width:148px;height:208px;border-radius:14px;padding:10px 10px 12px;display:flex;flex-direction:column;align-items:center;
+  background:linear-gradient(165deg,var(--c1),var(--c2));border:2px solid rgba(255,255,255,.35);box-shadow:0 8px 18px rgba(0,0,0,.45);transition:transform .15s,box-shadow .15s,filter .15s;user-select:none;flex:none}
+.card .cost{position:absolute;top:-10px;left:-10px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;background:radial-gradient(circle at 35% 30%,#7fe0ff,#1b73d4);border:2px solid #cfeeff;box-shadow:0 3px 8px rgba(0,0,0,.5);color:#fff}
+.card .icon{font-size:50px;margin:10px 0 4px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.4))}
+.card .ttl{font-weight:800;font-size:17px;text-shadow:0 2px 3px rgba(0,0,0,.45)}
+.card .txt{margin-top:6px;background:rgba(0,0,0,.28);border-radius:8px;padding:6px 7px;font-size:12.5px;line-height:1.3;text-align:center;flex:1;display:flex;align-items:center;justify-content:center;width:100%}
+.card .cnt{position:absolute;right:-8px;bottom:-8px;min-width:30px;height:30px;border-radius:15px;background:#0a0f24;border:2px solid var(--gold);color:var(--gold);font-weight:800;display:grid;place-items:center;padding:0 8px}
+.t-attack{--c1:#ff7a59;--c2:#b3261e}.t-heal{--c1:#43d98a;--c2:#127a4a}.t-shield{--c1:#5aa7ff;--c2:#1f4fb0}.t-drain{--c1:#e0578f;--c2:#7a1a47}
+.t-poison{--c1:#a779ff;--c2:#4b2a9c}.t-draw{--c1:#f2c84b;--c2:#9b6a0c}.t-combo{--c1:#ffb347;--c2:#c2410c}
+.card.play{cursor:pointer}
+.card.play:hover{transform:translateY(-16px) scale(1.04);box-shadow:0 18px 30px rgba(0,0,0,.55),0 0 0 3px var(--gold)}
+.card.dim{filter:grayscale(.85) brightness(.6);cursor:not-allowed}
+.card.hinted{animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 8px 18px rgba(0,0,0,.45),0 0 0 0 rgba(245,196,81,.8)}50%{box-shadow:0 8px 18px rgba(0,0,0,.45),0 0 0 12px rgba(245,196,81,0)}}
+.card.stack::before,.card.stack::after{content:"";position:absolute;inset:0;border-radius:14px;background:linear-gradient(165deg,var(--c1),var(--c2));border:2px solid rgba(255,255,255,.25);z-index:-1}
+.card.stack::before{transform:translate(5px,5px)}.card.stack::after{transform:translate(10px,10px);opacity:.7}
+.mini{width:112px;height:158px;padding:8px}.mini .icon{font-size:36px;margin-top:8px}.mini .ttl{font-size:14px}.mini .txt{font-size:11px}.mini .cost{width:30px;height:30px;font-size:15px}
+.back{width:44px;height:62px;border-radius:7px;border:2px solid #6b7cf0;background:repeating-linear-gradient(45deg,#1c2563,#1c2563 6px,#27348a 6px,#27348a 12px);box-shadow:0 4px 8px rgba(0,0,0,.5);margin-left:-18px}
+.back:first-child{margin-left:0}
+
+/* ---------- game ---------- */
+.board{display:grid;grid-template-columns:1fr 300px;gap:18px}
+.arena{display:flex;flex-direction:column;gap:14px;min-width:0}
+.side{display:grid;grid-template-columns:110px 1fr;gap:18px;align-items:center;background:linear-gradient(180deg,var(--panel),#0f1630);border:1px solid var(--line);border-radius:18px;padding:10px 18px;position:relative;transition:box-shadow .25s}
+.side.turn{box-shadow:0 0 0 2px var(--gold),0 0 28px rgba(245,196,81,.25)}
+.side.hit{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+.avatar{position:relative;text-align:center}
+.robot{width:80px;height:100px;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.nm{font-weight:800;font-size:14px;margin-top:2px}
+.stats{display:grid;gap:8px;min-width:0}
+.hpwrap{position:relative;height:26px;background:#0a0f24;border:1.5px solid var(--line);border-radius:13px;overflow:hidden}
+.hpfill{position:absolute;inset:0 auto 0 0;width:100%;background:linear-gradient(90deg,#27c06b,#7be56d);transition:width .6s cubic-bezier(.2,.8,.2,1),background .4s}
+.hplbl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;text-shadow:0 1px 3px #000}
+.line2{display:flex;gap:16px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.shieldbar{position:relative;height:12px;width:170px;background:#0a0f24;border:1.5px solid var(--line);border-radius:7px;overflow:hidden}
+.shieldfill{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#4aa3ff,#9ad5ff);transition:width .5s}
+.shieldlbl{display:flex;gap:8px;align-items:center}
+.gems{display:flex;gap:6px}
+.gem{width:20px;height:20px;border-radius:50%;background:#16204d;border:2px solid #31408a;transition:.25s}
+.gem.on{background:radial-gradient(circle at 35% 30%,#9be7ff,#1b73d4);border-color:#cfeeff;box-shadow:0 0 10px rgba(79,209,255,.7)}
+.pill{background:#1a2250;border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:13px;color:#cfd7ff}
+.pill.poison{background:#2d1b57;border-color:#7a52d6;color:#e0d2ff}
+.backs{display:flex;align-items:center;min-height:62px}
+.center{position:relative;min-height:104px;border-radius:18px;border:1px dashed #33427d;background:radial-gradient(500px 120px at 50% 0%,rgba(79,209,255,.07),transparent 70%);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.banner{position:absolute;top:10px;left:0;right:0;text-align:center;font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:13px;color:var(--muted)}
+.banner b{color:var(--gold)}
+.msg{color:#cbd5ff;font-size:16px;text-align:center;padding:30px 20px 8px}
+.popwrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.pop{animation:popin .9s ease forwards}
+@keyframes popin{0%{transform:scale(.4) translateY(40px);opacity:0}25%{transform:scale(1.08) translateY(0);opacity:1}80%{transform:scale(1);opacity:1}100%{transform:scale(.9) translateY(-14px);opacity:0}}
+.float{position:absolute;font-weight:900;font-size:30px;pointer-events:none;text-shadow:0 2px 6px #000;animation:rise 1.2s ease-out forwards;z-index:15}
+@keyframes rise{0%{transform:translateY(0) scale(.7);opacity:0}15%{opacity:1;transform:translateY(-10px) scale(1.2)}100%{transform:translateY(-70px) scale(1);opacity:0}}
+.hand{display:flex;gap:22px;justify-content:center;align-items:flex-end;padding:16px 10px 8px;min-height:236px;flex-wrap:wrap}
+.hand .empty{color:var(--muted);align-self:center}
+.actions{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap}
+.btn.end{background:linear-gradient(180deg,#6ee7a8,#1fa463);color:#04281a;box-shadow:0 5px 0 #0f6e41,0 10px 20px rgba(0,0,0,.4);font-size:17px;padding:12px 28px}
+.btn.end:active{transform:translateY(3px);box-shadow:0 2px 0 #0f6e41}
+.btn.end:disabled,.btn.ghost:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.log{background:linear-gradient(180deg,var(--panel),#0f1630);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;height:calc(100vh - 140px);max-height:760px;position:sticky;top:84px}
+.log h4{margin:0 0 8px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.entries{overflow:auto;display:flex;flex-direction:column;gap:7px;flex:1;padding-right:4px}
+.entry{font-size:13.5px;line-height:1.35;padding:7px 10px;border-radius:10px;background:#16204d;border-left:4px solid var(--cyan)}
+.entry.bot{border-left-color:var(--orange);background:#2a2142}
+.entry.sys{border-left-color:var(--gold);background:#2b2a14;color:#ffe9a8}
+.entry small{display:block;color:var(--muted);margin-top:2px}
+.tips{margin-top:10px;font-size:12.5px;color:var(--muted);line-height:1.45;border-top:1px solid var(--line);padding-top:10px}
+.modal{position:fixed;inset:0;background:rgba(4,6,18,.75);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal.on{display:flex}
+.dlg{background:linear-gradient(180deg,#18214f,#0e1432);border:2px solid var(--gold);border-radius:22px;padding:34px 40px;text-align:center;max-width:520px;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:popin2 .4s ease}
+@keyframes popin2{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+.dlg h2{margin:0 0 6px;font-size:44px;letter-spacing:.04em;text-transform:none;color:var(--gold)}
+.dlg.lose{border-color:var(--red)}.dlg.lose h2{color:var(--red)}.dlg.draw{border-color:var(--cyan)}.dlg.draw h2{color:var(--cyan)}
+.dlg p{color:#c9d2ff;line-height:1.5}
+.dlg .row{justify-content:center;margin-top:18px}
+.dlg.rules{text-align:left;max-height:86vh;overflow:auto}.dlg.rules h2{font-size:26px}.dlg.rules li{margin:6px 0;color:#d5dcff}
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:#0a0f24;border:1.5px solid var(--gold);color:var(--text);padding:10px 18px;border-radius:12px;z-index:60;opacity:0;pointer-events:none;transition:opacity .25s}
+.toast.on{opacity:1}
+
+/* ---------- lab ---------- */
+.lab{display:grid;grid-template-columns:330px 1fr;gap:20px}
+.lab label{display:block;color:var(--muted);font-size:13px;margin:14px 0 6px;font-weight:600}
+select,input[type=number]{width:100%;background:#0a0f24;color:var(--text);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit}
+.chart{min-height:420px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-top:10px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.explain{color:#b8c3f2;font-size:14px;line-height:1.55;margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.spin{display:inline-block;width:16px;height:16px;border:3px solid #33427d;border-top-color:var(--gold);border-radius:50%;animation:rot .8s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes rot{to{transform:rotate(360deg)}}
+.err{color:#ffb0b8}
+@media(max-width:1020px){.hero,.board,.lab{grid-template-columns:1fr}.modes{grid-template-columns:1fr}.decks{grid-template-columns:1fr 1fr}.log{position:static;height:300px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">⚔ Mana<span>Duel</span></div>
+  <nav>
+    <button id="tab-home" class="active" data-tab="home">Play</button>
+    <button id="tab-lab" data-tab="lab">Balance Lab</button>
+  </nav>
+  <div class="spacer"></div>
+  <button class="btn ghost" id="rulesBtn" style="padding:8px 16px;font-size:14px">How to play</button>
+</header>
+
+<main>
+<!-- ================= HOME ================= -->
+<section id="home" class="screen active">
+  <div class="hero">
+    <div class="card-panel">
+      <div class="tag">A card duel with a secret</div>
+      <h1>Reduce your opponent to <em>0 HP</em>.</h1>
+      <p class="lead">ManaDuel is a small two-player card game. It was built as a test bench for studying <b>game balance</b>:
+        which cards are too strong, and how to measure that fairly. Now you can simply play it.</p>
+      <ul class="steps">
+        <li><b class="n">1</b><span><b>Mana grows every turn.</b> You get 1 mana on your first turn, 2 on your second, and so on up to 5. Unspent mana is lost.</span></li>
+        <li><b class="n">2</b><span><b>Spend it on cards.</b> They deal damage, heal you, or build a <b>shield</b> that soaks up damage before your HP does.</span></li>
+        <li><b>·</b><span style="margin-left:0">You draw one card a turn and hold at most six. If nobody has won by turn 40, it is a draw.</span></li>
+      </ul>
+    </div>
+    <div class="card-panel">
+      <div class="tag">Pick a mode</div>
+      <p class="lead" style="margin-top:4px">Three ways to play. The rules are the same; what changes is <b>where your cards come from</b>.</p>
+      <ul class="steps">
+        <li><b class="n">A</b><span><b>Classic</b>: the original five cards, drawn at random.</span></li>
+        <li><b class="n">B</b><span><b>Extended</b>: eight cards, with poison, combos and card draw.</span></li>
+        <li><b class="n">C</b><span><b>Deck Duel</b>: you pick a 20-card deck, and cards do not come back.</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>1 · Choose your mode</h2>
+  <div class="modes" id="modes"></div>
+
+  <h2>2 · Choose your opponent</h2>
+  <div class="chips" id="opps"></div>
+
+  <div id="deckBlock" style="display:none">
+    <h2>3 · Choose your deck</h2>
+    <div class="decks" id="decks"></div>
+  </div>
+
+  <h2>Who moves first?</h2>
+  <div class="seg" id="seat">
+    <button data-v="first" class="sel">I go first</button><button data-v="second">I go second</button><button data-v="random">Random</button>
+  </div>
+
+  <div class="start">
+    <button class="btn go" id="startBtn">⚔ Start duel</button>
+    <span id="startNote" style="color:var(--muted)"></span>
+  </div>
+
+  <h2>The cards in this mode</h2>
+  <div class="preview" id="preview"></div>
+</section>
+
+<!-- ================= GAME ================= -->
+<section id="game" class="screen">
+  <div class="board">
+    <div class="arena">
+      <div class="side" id="oppSide">
+        <div class="avatar"><div id="oppBot"></div><div class="nm" id="oppName">Opponent</div></div>
+        <div class="stats">
+          <div class="hpwrap"><div class="hpfill" id="oppHp"></div><div class="hplbl" id="oppHpLbl"></div></div>
+          <div class="line2">
+            <span class="shieldlbl">🛡 <span class="shieldbar"><span class="shieldfill" id="oppSh"></span></span> <b id="oppShN">0</b></span>
+            <span class="gems" id="oppGems"></span>
+            <span class="pill poison" id="oppPoison" style="display:none"></span>
+            <span class="pill" id="oppDeck" style="display:none"></span>
+          </div>
+          <div class="backs" id="oppBacks"></div>
+        </div>
+      </div>
+
+      <div class="center" id="center">
+        <div class="banner" id="banner"></div>
+        <div class="msg" id="msg"></div>
+        <div class="popwrap" id="popwrap"></div>
+      </div>
+
+      <div class="side turn" id="meSide">
+        <div class="avatar"><div id="meBot"></div><div class="nm">You</div></div>
+        <div class="stats">
+          <div class="hpwrap"><div class="hpfill" id="meHp"></div><div class="hplbl" id="meHpLbl"></div></div>
+          <div class="line2">
+            <span class="shieldlbl">🛡 <span class="shieldbar"><span class="shieldfill" id="meSh"></span></span> <b id="meShN">0</b></span>
+            <span class="gems" id="meGems"></span>
+            <span class="pill" id="meMana"></span>
+            <span class="pill poison" id="mePoison" style="display:none"></span>
+            <span class="pill" id="meDeck" style="display:none"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hand" id="hand"></div>
+      <div class="actions">
+        <button class="btn end" id="endBtn">End turn ⏭</button>
+        <button class="btn ghost" id="hintBtn">💡 Hint</button>
+        <button class="btn ghost" id="quitBtn">Menu</button>
+      </div>
+    </div>
+
+    <aside class="log">
+      <h4>Battle log</h4>
+      <div class="entries" id="entries"></div>
+      <div class="tips">Keys: <b>1–8</b> play a card · <b>E</b> end turn · <b>H</b> hint</div>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= LAB ================= -->
+<section id="lab" class="screen">
+  <div class="card-panel" style="margin-bottom:18px">
+    <div class="tag">The research part</div>
+    <h1 style="font-size:30px">Balance Lab: <em>which cards are too strong?</em></h1>
+    <p class="lead" style="margin-bottom:0">Pick a mode, optionally change one number on one card, and measure every card again. It plays thousands of games and uses the
+      random starting hand as a natural experiment, so the answer is not biased by who happens to play which card.</p>
+  </div>
+  <div class="lab">
+    <div class="card-panel">
+      <label>Mode</label><select id="labMode"></select>
+      <label>Player used for the test games</label><select id="labBot"></select>
+      <label>Precision</label>
+      <select id="labN"><option value="1500">Fast (1,500 games)</option><option value="3000" selected>Normal (3,000 games)</option><option value="8000">Precise (8,000 games)</option></select>
+      <label>Change one card (optional)</label>
+      <div class="row" style="gap:8px"><select id="ovCard" style="flex:1.2"></select><select id="ovField" style="flex:1"></select></div>
+      <div class="row" style="gap:8px;margin-top:8px"><span style="color:var(--muted);font-size:13px">new value</span><input type="number" id="ovValue" min="1" max="60" style="flex:1"></div>
+      <div class="row" style="margin-top:18px"><button class="btn go" id="labRun" style="font-size:16px;padding:11px 22px">Measure</button><button class="btn ghost" id="labReset">Reset</button></div>
+      <div class="explain">Try it: set <b>Fireball damage</b> higher and watch Fireball's bar grow. That is exactly how the project proved its tool works:
+        it planted known changes and checked they were found (88% detected, no false alarms).</div>
+    </div>
+    <div class="card-panel chart">
+      <div id="labHead" style="color:var(--muted);margin-bottom:8px">Press <b>Measure</b> to run the test games.</div>
+      <div id="labChart"></div>
+      <div class="legend" id="labLegend"></div>
+      <div class="explain">Each bar is the change in win probability (percentage points) from holding <b>one extra copy</b> of that card at the start of the game, compared with the middle card.
+        Whiskers are 95% intervals. <b>TOO STRONG / TOO WEAK</b> appears only when the difference is statistically clear and at least 2 points.</div>
+    </div>
+  </div>
+</section>
+</main>
+
+<div class="modal" id="resultModal"><div class="dlg" id="resultDlg"></div></div>
+<div class="modal" id="rulesModal"><div class="dlg rules" id="rulesDlg"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let DATA = null;                       // modes from the server
+const S = { mode: "classic", opp: "greedy", seat: "first", deck: "balanced" };
+let G = null;                          // the running game
+const THEME_CLASS = (t) => "t-" + t;
+
+async function api(path, body) {
+  const res = await fetch(path, body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "request failed");
+  return data;
+}
+function toast(text, ms = 2200) { const t = $("toast"); t.textContent = text; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), ms); }
+function modeData(id = S.mode) { return DATA.modes.find((m) => m.id === id); }
+
+/* ---------- robots ---------- */
+function robot(color, accent) {
+  return `<svg class="robot" viewBox="0 0 120 150"><line x1="60" y1="6" x2="60" y2="22" stroke="#cbd5e1" stroke-width="3"/><circle cx="60" cy="7" r="5" fill="${accent}"/>
+  <rect x="30" y="22" width="60" height="46" rx="13" fill="${color}"/><circle cx="48" cy="44" r="8" fill="#fff"/><circle cx="72" cy="44" r="8" fill="#fff"/>
+  <circle cx="50" cy="45" r="3.6" fill="#0a0f24"/><circle cx="74" cy="45" r="3.6" fill="#0a0f24"/><rect x="42" y="58" width="36" height="5" rx="2.5" fill="rgba(0,0,0,.28)"/>
+  <rect x="26" y="74" width="68" height="46" rx="15" fill="${color}"/><rect x="38" y="86" width="44" height="22" rx="7" fill="rgba(255,255,255,.18)"/>
+  <rect x="10" y="76" width="14" height="40" rx="7" fill="${color}"/><rect x="96" y="76" width="14" height="40" rx="7" fill="${color}"/>
+  <rect x="34" y="120" width="20" height="26" rx="7" fill="${color}"/><rect x="66" y="120" width="20" height="26" rx="7" fill="${color}"/></svg>`;
+}
+$("meBot").innerHTML = robot("#4f8bff", "#7fe0ff");
+$("oppBot").innerHTML = robot("#ff8a4f", "#ffd27f");
+
+/* ---------- navigation ---------- */
+document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => show(b.dataset.tab)));
+function show(name) {
+  document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === name));
+  document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("active", b.dataset.tab === name || (name === "game" && b.dataset.tab === "home")));
+  window.scrollTo(0, 0);
+}
+
+/* ---------- card rendering ---------- */
+function cardEl(c, opts = {}) {
+  const d = document.createElement("div");
+  d.className = `card ${THEME_CLASS(c.theme)}` + (opts.mini ? " mini" : "") + (opts.count > 1 ? " stack" : "");
+  d.innerHTML = `<div class="cost">${c.cost}</div><div class="icon">${c.icon}</div><div class="ttl">${c.title}</div><div class="txt">${c.text}</div>` + (opts.count > 1 ? `<div class="cnt">×${opts.count}</div>` : "");
+  return d;
+}
+
+/* ---------- home ---------- */
+function buildHome() {
+  const box = $("modes"); box.innerHTML = "";
+  const icons = { classic: "⚔️", extended: "☠️", deck: "🃏" };
+  DATA.modes.forEach((m) => {
+    const b = document.createElement("button");
+    b.className = "mode" + (m.id === S.mode ? " sel" : "");
+    b.innerHTML = `<span class="tick">SELECTED</span><div class="big">${icons[m.id]}</div><h3>${m.title}</h3><div class="tg">${m.tagline}</div><p>${m.blurb}</p>`;
+    b.onclick = () => { S.mode = m.id; const ids = m.opponents.map((o) => o.id); if (!ids.includes(S.opp)) S.opp = "greedy"; buildHome(); };
+    box.appendChild(b);
+  });
+  const m = modeData();
+  const oc = $("opps"); oc.innerHTML = "";
+  m.opponents.forEach((o) => {
+    const b = document.createElement("button");
+    b.className = "chip" + (o.id === S.opp ? " sel" : "");
+    b.innerHTML = `<b>${o.name}</b><small>${o.blurb}</small>`;
+    b.onclick = () => { S.opp = o.id; buildHome(); };
+    oc.appendChild(b);
+  });
+  const hasDecks = !!m.decks;
+  $("deckBlock").style.display = hasDecks ? "block" : "none";
+  if (hasDecks) {
+    const colors = { attack: "#ff7a59", heal: "#43d98a", shield: "#5aa7ff", drain: "#e0578f", poison: "#a779ff", draw: "#f2c84b", combo: "#ffb347" };
+    const dk = $("decks"); dk.innerHTML = "";
+    if (!m.decks.find((d) => d.id === S.deck)) S.deck = "balanced";
+    m.decks.forEach((d) => {
+      const b = document.createElement("button");
+      b.className = "deck" + (d.id === S.deck ? " sel" : "");
+      const mix = d.counts.map((n, i) => n ? `<i title="${m.cards[i].title} ×${n}" style="flex:${n};background:${colors[m.cards[i].theme]}"></i>` : "").join("");
+      b.innerHTML = `<b>${d.title}</b><small>${d.blurb}</small><div class="mix">${mix}</div>`;
+      b.onclick = () => { S.deck = d.id; buildHome(); };
+      dk.appendChild(b);
+    });
+  }
+  const pv = $("preview"); pv.innerHTML = "";
+  m.cards.forEach((c) => pv.appendChild(cardEl(c, { mini: true })));
+  document.querySelectorAll("#seat button").forEach((x) => x.classList.toggle("sel", x.dataset.v === S.seat));
+  const oppName = m.opponents.find((o) => o.id === S.opp).name;
+  $("startNote").textContent = `${m.title} vs ${oppName}`;
+}
+document.querySelectorAll("#seat button").forEach((b) => b.addEventListener("click", () => {
+  S.seat = b.dataset.v; document.querySelectorAll("#seat button").forEach((x) => x.classList.toggle("sel", x === b));
+}));
+$("startBtn").addEventListener("click", () => startGame());
+
+/* ---------- game ---------- */
+async function startGame() {
+  $("startBtn").disabled = true; $("startNote").innerHTML = '<span class="spin"></span>Dealing cards…';
+  try {
+    const r = await api("/api/new", { mode: S.mode, opponent: S.opp, seat: S.seat, deck: S.deck, seed: S.seed });
+    const m = modeData();
+    G = { id: r.id, mode: S.mode, cards: m.cards, rules: m.rules, oppName: m.opponents.find((o) => o.id === S.opp).name, view: null, busy: true, hint: null, prev: null };
+    $("entries").innerHTML = ""; $("resultModal").classList.remove("on");
+    $("oppName").textContent = G.oppName;
+    show("game");
+    applyView(r.start, null, true);
+    logLine(`Duel started: <b>${m.title}</b> against <b>${G.oppName}</b>. ${r.you_move_first ? "You move first." : "You move second."}` + (r.your_deck ? ` Your deck: <b>${r.your_deck}</b>, theirs: <b>${r.their_deck}</b>.` : ""), "sys");
+    await sleep(400);
+    await playSequence(r.start, r.bot_moves.map((mv) => ({ actor: "bot", name: mv.name, action: mv.action, view: mv.view })));
+    G.busy = false; refreshTurn();
+  } catch (e) { toast(e.message, 3500); show("home"); }
+  finally { $("startBtn").disabled = false; buildHome(); }
+}
+
+function barColor(p) { return p > .55 ? "linear-gradient(90deg,#27c06b,#7be56d)" : p > .28 ? "linear-gradient(90deg,#e0a21b,#ffd24d)" : "linear-gradient(90deg,#d62f4c,#ff6b7f)"; }
+
+function applySide(prefix, s, maxHp, maxMana, maxShield, isMe) {
+  const p = Math.max(0, s.hp) / maxHp;
+  const hp = $(prefix + "Hp"); hp.style.width = (p * 100) + "%"; hp.style.background = barColor(p);
+  $(prefix + "HpLbl").textContent = `${Math.max(0, s.hp)} / ${maxHp} HP`;
+  $(prefix + "Sh").style.width = Math.min(100, (s.shield / maxShield) * 100) + "%";
+  $(prefix + "ShN").textContent = s.shield;
+  const gems = $(prefix + "Gems"); gems.innerHTML = "";
+  for (let i = 0; i < maxMana; i++) { const g = document.createElement("span"); g.className = "gem" + (i < s.mana ? " on" : ""); gems.appendChild(g); }
+  const po = $(prefix + "Poison"); po.style.display = s.poison > 0 ? "inline-block" : "none"; po.textContent = `☠ poison ${s.poison}`;
+  const dk = $(prefix + "Deck");
+  if (s.deck_left !== null && s.deck_left !== undefined) { dk.style.display = "inline-block"; dk.textContent = `🂠 ${s.deck_left} in deck` + (s.fatigue ? ` · fatigue ${s.fatigue}` : ""); } else dk.style.display = "none";
+  if (isMe) $("meMana").textContent = `mana ${s.mana}/${maxMana}`;
+}
+
+function renderHand(view) {
+  const hand = $("hand"); hand.innerHTML = "";
+  const counts = view.me.hand; let any = false;
+  counts.forEach((n, i) => {
+    if (!n) return; any = true;
+    const c = G.cards[i];
+    const el = cardEl(c, { count: n });
+    const playable = view.your_turn && view.legal.includes(i) && !G.busy;
+    el.classList.add(playable ? "play" : "dim");
+    if (G.hint === i) el.classList.add("hinted");
+    el.dataset.idx = i; el.dataset.key = i;
+    if (playable) el.addEventListener("click", () => act(i));
+    hand.appendChild(el);
+  });
+  if (!any) hand.innerHTML = '<div class="empty">Your hand is empty.</div>';
+}
+
+function applyView(view, prev, instant) {
+  const R = G.rules;
+  applySide("me", view.me, R.max_hp, R.max_mana, R.max_shield, true);
+  applySide("opp", view.opp, R.max_hp, R.max_mana, R.max_shield, false);
+  const backs = $("oppBacks"); backs.innerHTML = "";
+  for (let i = 0; i < view.opp.hand_size; i++) { const b = document.createElement("div"); b.className = "back"; backs.appendChild(b); }
+  $("meSide").classList.toggle("turn", view.your_turn);
+  $("oppSide").classList.toggle("turn", !view.your_turn && !view.over);
+  $("banner").innerHTML = `Turn <b>${view.turn}</b> of ${R.max_turns} · ${view.over ? "game over" : view.your_turn ? "<b>your</b> turn" : "opponent's turn"}`;
+  G.view = view;
+  renderHand(view);
+  $("endBtn").disabled = !(view.your_turn && !G.busy);
+  $("hintBtn").disabled = !(view.your_turn && !G.busy);
+  if (prev && !instant) floatDiffs(prev, view);
+}
+
+function refreshTurn() {
+  renderHand(G.view);
+  $("endBtn").disabled = !(G.view.your_turn && !G.busy); $("hintBtn").disabled = !(G.view.your_turn && !G.busy);
+  $("msg").textContent = G.view.over ? "" : G.view.your_turn ? "Play a card, or end your turn." : "";
+}
+
+function floatAt(sideId, text, color) {
+  const side = $(sideId); const f = document.createElement("div"); f.className = "float"; f.textContent = text; f.style.color = color;
+  f.style.left = (30 + Math.random() * 40) + "%"; f.style.top = "8px"; side.appendChild(f); setTimeout(() => f.remove(), 1300);
+}
+function floatDiffs(a, b) {
+  const sides = [["me", "meSide"], ["opp", "oppSide"]];
+  sides.forEach(([k, id]) => {
+    const dh = b[k].hp - a[k].hp, ds = b[k].shield - a[k].shield;
+    if (dh < 0) { floatAt(id, String(dh), "#ff6b7f"); $(id).classList.remove("hit"); void $(id).offsetWidth; $(id).classList.add("hit"); }
+    else if (dh > 0) floatAt(id, "+" + dh, "#6ee7a8");
+    if (ds > 0) floatAt(id, "🛡+" + ds, "#9ad5ff");
+    if (ds < 0 && dh >= 0) floatAt(id, "🛡" + ds, "#9ad5ff");
+  });
+}
+function diffText(a, b) {
+  const parts = [];
+  const f = (label, k) => {
+    const dh = b[k].hp - a[k].hp, ds = b[k].shield - a[k].shield, dp = b[k].poison - a[k].poison;
+    const bits = [];
+    if (dh) bits.push(`${dh > 0 ? "+" : ""}${dh} HP`);
+    if (ds) bits.push(`${ds > 0 ? "+" : ""}${ds} shield`);
+    if (dp > 0) bits.push(`+${dp} poison`);
+    if (bits.length) parts.push(`${label} ${bits.join(", ")}`);
+  };
+  f("You", "me"); f("Opponent", "opp");
+  return parts.join(" · ");
+}
+function logLine(html, cls) {
+  const e = document.createElement("div"); e.className = "entry " + (cls || ""); e.innerHTML = html;
+  const box = $("entries"); box.appendChild(e); box.scrollTop = box.scrollHeight;
+}
+
+async function showPlayed(actor, action) {
+  const wrap = $("popwrap"); wrap.innerHTML = "";
+  if (action === G.view.end_turn) {
+    const d = document.createElement("div"); d.className = "pop dlgmini"; d.style.cssText = "font-size:26px;font-weight:800;color:#cfd7ff;background:#16204d;border:2px solid #4560c9;border-radius:14px;padding:16px 26px";
+    d.textContent = actor === "you" ? "You end your turn ⏭" : "Opponent ends their turn ⏭"; wrap.appendChild(d); return;
+  }
+  const el = cardEl(G.cards[action], { mini: true }); el.classList.add("pop"); wrap.appendChild(el);
+  const who = document.createElement("div"); who.className = "pop"; who.style.cssText = "position:absolute;bottom:6px;font-weight:800;color:#ffe9a8";
+  who.textContent = actor === "you" ? "You play" : "Opponent plays"; wrap.appendChild(who);
+}
+
+async function playSequence(prevView, steps) {
+  let prev = prevView;
+  for (const st of steps) {
+    G.view = G.view || prev;
+    await showPlayed(st.actor, st.action);
+    await sleep(380);
+    const text = st.action === prev.end_turn ? (st.actor === "you" ? "You ended your turn." : "Opponent ended their turn.") : `${st.actor === "you" ? "You" : "Opponent"} played <b>${G.cards[st.action].title}</b>.`;
+    const d = diffText(prev, st.view);
+    logLine(text + (d ? `<small>${d}</small>` : ""), st.actor === "you" ? "" : "bot");
+    applyView(st.view, prev, false);
+    prev = st.view; await sleep(820);
+  }
+  $("popwrap").innerHTML = "";
+  return prev;
+}
+
+async function act(action) {
+  if (!G || G.busy || !G.view.your_turn) return;
+  G.busy = true; G.hint = null; $("msg").textContent = ""; renderHand(G.view); $("endBtn").disabled = true; $("hintBtn").disabled = true;
+  try {
+    const r = await api("/api/act", { id: G.id, action });
+    const before = G.view;
+    let prev = await playSequence(before, [{ actor: "you", name: r.name, action, view: r.you }]);
+    $("msg").innerHTML = r.bot_moves.length ? '<span class="spin"></span>Opponent is thinking…' : "";
+    prev = await playSequence(prev, r.bot_moves.map((m) => ({ actor: "bot", name: m.name, action: m.action, view: m.view })));
+    G.busy = false; applyView(r.view, null, true); refreshTurn();
+    if (r.view.over) await finish(r.view);
+  } catch (e) { G.busy = false; toast(e.message, 3500); refreshTurn(); }
+}
+
+async function finish(view) {
+  await sleep(500);
+  const dlg = $("resultDlg"); const r = view.result;
+  dlg.className = "dlg " + (r === "you" ? "" : r === "bot" ? "lose" : "draw");
+  const title = r === "you" ? "Victory! 🏆" : r === "bot" ? "Defeat" : "Draw";
+  const sub = r === "you" ? `You beat <b>${G.oppName}</b> on turn ${view.turn}.` : r === "bot" ? `<b>${G.oppName}</b> won on turn ${view.turn}. Ask for a hint next time!` : "Nobody won by turn 40.";
+  dlg.innerHTML = `<h2>${title}</h2><p>${sub}</p><p style="color:var(--muted);font-size:14px">You finished on ${Math.max(0, view.me.hp)} HP; they finished on ${Math.max(0, view.opp.hp)} HP.</p>
+    <div class="row"><button class="btn go" id="again" style="font-size:16px;padding:12px 24px">Play again</button><button class="btn ghost" id="menu">Change mode</button></div>`;
+  $("resultModal").classList.add("on");
+  $("again").onclick = () => { $("resultModal").classList.remove("on"); startGame(); };
+  $("menu").onclick = () => { $("resultModal").classList.remove("on"); show("home"); };
+}
+
+$("endBtn").addEventListener("click", () => G && act(G.view.end_turn));
+$("quitBtn").addEventListener("click", () => show("home"));
+$("hintBtn").addEventListener("click", async () => {
+  if (!G || G.busy || !G.view.your_turn) return;
+  try {
+    const h = await api("/api/hint", { id: G.id });
+    G.hint = h.action === G.view.end_turn ? null : h.action; renderHand(G.view);
+    toast(h.action === G.view.end_turn ? "Hint: nothing is worth playing. End your turn." : `Hint: the Tactician bot would play ${G.cards[h.action].title}.`);
+  } catch (e) { toast(e.message); }
+});
+document.addEventListener("keydown", (e) => {
+  if (!$("game").classList.contains("active") || !G || e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+  if (e.key === "e" || e.key === "E") { if (!G.busy && G.view.your_turn) act(G.view.end_turn); }
+  else if (e.key === "h" || e.key === "H") $("hintBtn").click();
+  else if (/^[1-9]$/.test(e.key)) {
+    const idx = [...$("hand").children].filter((c) => c.dataset.idx !== undefined)[+e.key - 1];
+    if (idx && idx.classList.contains("play")) act(+idx.dataset.idx);
+  }
+});
+
+/* ---------- rules dialog ---------- */
+$("rulesBtn").addEventListener("click", () => {
+  const m = modeData(); const r = m.rules;
+  $("rulesDlg").innerHTML = `<h2>How to play</h2><ul>
+    <li><b>Goal:</b> take the opponent from ${r.max_hp} HP to 0 (you start at ${r.max_hp} too). If nobody wins by turn ${r.max_turns}, it is a draw.</li>
+    <li><b>Mana:</b> at the start of your own turn it refills to your turn number, up to ${r.max_mana}. Unspent mana is lost.</li>
+    <li><b>Cards:</b> you start with ${r.start_hand}, draw one each turn (the first player skips the very first draw) and hold at most ${r.max_hand}; extra cards are burned.</li>
+    <li><b>Shield:</b> damage hits the shield first. ${r.shield_keep ? "In this mode a shield stays until damage uses it up (maximum " + r.max_shield + ")." : "It disappears at the start of your next turn (maximum " + r.max_shield + ")."}</li>
+    ${r.deck_size ? `<li><b>Deck:</b> you draw from a real ${r.deck_size}-card deck. When it is empty each draw costs you HP: 1, then 2, then 3…</li>` : ""}
+    <li><b>Turn:</b> play as many cards as you can afford, then press <b>End turn</b>. Keys: 1–8 play, E end turn, H hint.</li></ul>
+    <div class="row" style="justify-content:flex-start"><button class="btn ghost" id="rulesClose">Got it</button></div>`;
+  $("rulesModal").classList.add("on"); $("rulesClose").onclick = () => $("rulesModal").classList.remove("on");
+});
+$("rulesModal").addEventListener("click", (e) => { if (e.target === $("rulesModal")) $("rulesModal").classList.remove("on"); });
+
+/* ---------- Balance Lab ---------- */
+function buildLab() {
+  const fill = (el, items, fmt) => { el.innerHTML = ""; items.forEach((x) => { const o = document.createElement("option"); o.value = x.v; o.textContent = x.t; el.appendChild(o); }); };
+  fill($("labMode"), DATA.modes.map((m) => ({ v: m.id, t: m.title })));
+  fill($("labBot"), DATA.lab_bots.map((b) => ({ v: b, t: { greedy: "Tactician bot (greedy)", cautious: "Guardian bot (cautious)", bold: "Gambler bot (bold)" }[b] || b })));
+  syncOverride();
+}
+function syncOverride() {
+  const m = DATA.modes.find((x) => x.id === $("labMode").value);
+  const cur = $("ovCard").value;
+  $("ovCard").innerHTML = '<option value="">(no change)</option>' + m.cards.map((c) => `<option value="${c.name}">${c.title}</option>`).join("");
+  if (m.cards.find((c) => c.name === cur)) $("ovCard").value = cur;
+  syncField(false);
+}
+function syncField(keepField) {
+  const m = DATA.modes.find((x) => x.id === $("labMode").value);
+  const name = $("ovCard").value; const fld = $("ovField");
+  const c = m.cards.find((x) => x.name === name);
+  if (!keepField) {
+    const present = c ? DATA.lab_stats.filter((s) => c.stats[s] > 0) : DATA.lab_stats;
+    fld.innerHTML = present.map((s) => `<option value="${s}">${s}</option>`).join("");
+  }
+  fld.disabled = $("ovValue").disabled = !name;
+  $("ovValue").value = c ? c.stats[fld.value] : "";
+}
+$("labMode").addEventListener("change", syncOverride); $("ovCard").addEventListener("change", () => syncField(false)); $("ovField").addEventListener("change", () => syncField(true));
+$("labReset").addEventListener("click", () => { $("ovCard").value = ""; syncField(false); $("labChart").innerHTML = ""; $("labLegend").innerHTML = ""; $("labHead").textContent = "Press Measure to run the test games."; });
+
+async function labRun() {
+  const mode = $("labMode").value, bot = $("labBot").value, n = +$("labN").value;
+  const card = $("ovCard").value;
+  const override = card ? { card, field: $("ovField").value, value: parseInt($("ovValue").value, 10) } : null;
+  $("labRun").disabled = true;
+  $("labHead").innerHTML = '<span class="spin"></span>Playing games… this takes a few seconds.';
+  try {
+    const base = await api("/api/effects", { mode, bot, n });
+    let mod = null;
+    if (override) { if (!(override.value >= 1)) throw new Error("Enter a new value of at least 1."); mod = await api("/api/effects", { mode, bot, n, override }); }
+    drawChart(base, mod, override);
+  } catch (e) { $("labHead").innerHTML = `<span class="err">${e.message}</span>`; }
+  finally { $("labRun").disabled = false; }
+}
+$("labRun").addEventListener("click", labRun);
+
+function drawChart(base, mod, override) {
+  const cur = mod || base;
+  const rows = base.cards.map((c, i) => ({ name: c.name, base: c, mod: mod ? mod.cards[i] : null }));
+  rows.sort((a, b) => (b.mod || b.base).effect - (a.mod || a.base).effect);
+  let m = 5; rows.forEach((r) => [r.base, r.mod].filter(Boolean).forEach((c) => { m = Math.max(m, Math.abs(c.effect * 100), Math.abs(c.lo * 100), Math.abs(c.hi * 100)); }));
+  m = Math.ceil(m / 5) * 5;
+  const W = 760, rowH = mod ? 54 : 42, left = 110, right = 150, H = rows.length * rowH + 40, plot = W - left - right;
+  const x = (v) => left + (v * 100 + m) / (2 * m) * plot;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px">`;
+  for (let t = -m; t <= m; t += 5) svg += `<line x1="${x(t / 100)}" y1="10" x2="${x(t / 100)}" y2="${H - 24}" stroke="${t === 0 ? "#6b7cf0" : "#26315f"}" stroke-width="${t === 0 ? 2 : 1}"/><text x="${x(t / 100)}" y="${H - 8}" fill="#9aa6d6" font-size="11" text-anchor="middle">${t > 0 ? "+" : ""}${t}</text>`;
+  const colorOf = (c) => (c.reference ? "#9aa6d6" : c.effect > 0 ? (c.flagged ? "#ff6b7f" : "#ff9f7a") : (c.flagged ? "#5aa7ff" : "#8fc0ff"));
+  const tags = (c) => (c.reference ? "middle card" : c.flagged ? (c.effect > 0 ? "TOO STRONG" : "TOO WEAK") : "ok");
+  rows.forEach((r, i) => {
+    const y = 18 + i * rowH; const modC = r.mod; const main = modC || r.base;
+    svg += `<text x="${left - 12}" y="${y + (mod ? 20 : 15)}" fill="#e9edff" font-size="15" font-weight="700" text-anchor="end">${r.name[0].toUpperCase() + r.name.slice(1)}</text>`;
+    const bar = (c, yy, h, ghost) => {
+      const x0 = x(0), x1 = x(c.effect), lo = x(c.lo), hi = x(c.hi);
+      return `<rect x="${Math.min(x0, x1)}" y="${yy}" width="${Math.max(2, Math.abs(x1 - x0))}" height="${h}" rx="4" fill="${ghost ? "#4a557f" : colorOf(c)}" opacity="${ghost ? .75 : 1}"/><line x1="${lo}" y1="${yy + h / 2}" x2="${hi}" y2="${yy + h / 2}" stroke="#fff" stroke-width="1.6" opacity="${ghost ? .45 : .9}"/><line x1="${lo}" y1="${yy + 2}" x2="${lo}" y2="${yy + h - 2}" stroke="#fff" opacity="${ghost ? .45 : .9}"/><line x1="${hi}" y1="${yy + 2}" x2="${hi}" y2="${yy + h - 2}" stroke="#fff" opacity="${ghost ? .45 : .9}"/>`;
+    };
+    if (mod) { svg += bar(r.base, y, 15, true) + bar(modC, y + 19, 18, false); } else svg += bar(r.base, y + 2, 20, false);
+    const lbl = `${main.effect * 100 >= 0 ? "+" : ""}${(main.effect * 100).toFixed(1)}`;
+    svg += `<text x="${W - right + 14}" y="${y + (mod ? 31 : 18)}" fill="${colorOf(main)}" font-size="15" font-weight="800">${main.reference ? "0.0" : lbl}</text><text x="${W - right + 14}" y="${y + (mod ? 46 : 33)}" fill="#9aa6d6" font-size="11">${tags(main)}</text>`;
+  });
+  svg += "</svg>";
+  $("labChart").innerHTML = svg;
+  const fp = (cur.first_player * 100).toFixed(1), dr = (cur.draw_rate * 100).toFixed(1);
+  $("labHead").innerHTML = `${cur.n.toLocaleString()} games played by the ${cur.bot} bot in ${cur.seconds}s · first player wins <b>${fp}%</b> with identical hands · draws <b>${dr}%</b>` + (override ? ` · <b>${override.card} ${override.field} → ${override.value}</b>` : "");
+  $("labLegend").innerHTML = mod ? '<span><i style="background:#4a557f"></i>before your change</span><span><i style="background:#ff9f7a"></i>after your change (red = stronger, blue = weaker)</span>' : '<span><i style="background:#ff6b7f"></i>too strong</span><span><i style="background:#5aa7ff"></i>too weak</span><span><i style="background:#9aa6d6"></i>reference card</span>';
+}
+
+/* ---------- start ---------- */
+(async function init() {
+  try { DATA = await api("/api/modes"); buildHome(); buildLab(); }
+  catch (e) { document.querySelector("main").innerHTML = `<div class="card-panel"><h1>Could not load the game</h1><p class="lead err">${e.message}</p></div>`; }
+})();
+
+/* ---------- screenshot helpers: open the page with #shot-home, #shot-game or #shot-lab ---------- */
+(async function shots() {
+  const h = location.hash; if (!h.startsWith("#shot-")) return;
+  while (!DATA) await sleep(100);
+  if (h === "#shot-lab") {
+    show("lab"); $("labN").value = "3000"; $("ovCard").value = "fireball"; syncField(false); $("ovValue").value = 9; await labRun();
+  } else if (h === "#shot-game") {
+    S.mode = "extended"; S.opp = "greedy"; S.seat = "first"; S.seed = 11; buildHome(); await startGame();
+    for (let i = 0; i < 2 && G && !G.view.over; i++) {
+      if (!G.view.your_turn) break;
+      for (let k = 0; k < 3 && G.view.your_turn; k++) {
+        const hnt = await api("/api/hint", { id: G.id }); await act(hnt.action);
+        if (hnt.action === G.view.end_turn) break;
+      }
+    }
+  }
+})();
+</script>
+</body>
+</html>
